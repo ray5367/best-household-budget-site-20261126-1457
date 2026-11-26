@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dompet Rumah — Pelacak Anggaran Rumah Tangga</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">◈</span>
+    <div>
+      <h1>Dompet Rumah</h1>
+      <p class="tagline">Pelacak anggaran rumah tangga</p>
+    </div>
+  </div>
+  <div class="month-nav">
+    <button id="month-prev" type="button" aria-label="Bulan sebelumnya">‹</button>
+    <span id="month-label">November 2026</span>
+    <button id="month-next" type="button" aria-label="Bulan berikutnya">›</button>
+  </div>
+</header>
+
+<nav class="pills" aria-label="Navigasi utama">
+  <button type="button" data-nav="dashboard" class="pill active">Dashboard</button>
+  <button type="button" data-nav="transaksi" class="pill">Transaksi</button>
+  <button type="button" data-nav="anggaran" class="pill">Anggaran</button>
+  <button type="button" data-nav="tujuan" class="pill">Tujuan Tabungan</button>
+</nav>
+
+<main>
+  <section id="view-dashboard" class="view">
+    <div class="cards">
+      <article class="card">
+        <h2>Pemasukan</h2>
+        <p class="amount income" id="sum-income">Rp0</p>
+        <p class="sub" id="sum-income-sub">bulan ini</p>
+      </article>
+      <article class="card">
+        <h2>Pengeluaran</h2>
+        <p class="amount expense" id="sum-expense">Rp0</p>
+        <p class="sub" id="sum-expense-sub">bulan ini</p>
+      </article>
+      <article class="card">
+        <h2>Sisa Uang</h2>
+        <p class="amount" id="sum-left">Rp0</p>
+        <p class="sub">pemasukan − pengeluaran</p>
+      </article>
+      <article class="card">
+        <h2>Tabungan</h2>
+        <p class="amount saved" id="sum-saved">Rp0</p>
+        <p class="sub" id="sum-saved-pct">0% dari target</p>
+      </article>
+    </div>
+
+    <div class="charts">
+      <article class="panel">
+        <h2>Pengeluaran per Kategori</h2>
+        <div class="donut-wrap">
+          <canvas id="donut-canvas" width="220" height="220"></canvas>
+          <div class="legend" id="donut-legend"></div>
+        </div>
+      </article>
+      <article class="panel">
+        <h2>Pemasukan vs Pengeluaran — 6 Bulan</h2>
+        <canvas id="bars-canvas" width="520" height="260"></canvas>
+        <div class="legend inline" id="bars-legend"></div>
+      </article>
+    </div>
+
+    <article class="panel">
+      <h2>Transaksi Terbaru</h2>
+      <ul class="tx-list" id="recent-list"></ul>
+    </article>
+  </section>
+
+  <section id="view-transaksi" class="view" hidden>
+    <article class="panel">
+      <h2 id="tx-form-title">Tambah Transaksi</h2>
+      <form id="tx-form">
+        <div class="form-grid">
+          <label>Tanggal
+            <input type="date" id="tx-date" required>
+          </label>
+          <label>Jenis
+            <span class="type-toggle" id="tx-type-toggle">
+              <button type="button" data-type="expense" class="type-btn active">Pengeluaran</button>
+              <button type="button" data-type="income" class="type-btn">Pemasukan</button>
+            </span>
+          </label>
+          <label>Kategori
+            <select id="tx-category"></select>
+          </label>
+          <label>Jumlah (Rp)
+            <input type="number" id="tx-amount" min="1" step="1" required placeholder="0">
+          </label>
+          <label class="wide">Catatan
+            <input type="text" id="tx-note" placeholder="cth. Belanja mingguan" maxlength="80">
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" id="tx-submit" class="btn primary">Tambah Transaksi</button>
+          <button type="button" id="tx-cancel" class="btn" hidden>Batal</button>
+        </div>
+      </form>
+    </article>
+
+    <article class="panel">
+      <h2>Daftar Transaksi</h2>
+      <div class="filters">
+        <select id="filter-type" aria-label="Saring jenis">
+          <option value="all">Semua jenis</option>
+          <option value="expense">Pengeluaran</option>
+          <option value="income">Pemasukan</option>
+        </select>
+        <select id="filter-category" aria-label="Saring kategori">
+          <option value="all">Semua kategori</option>
+        </select>
+        <input type="search" id="filter-text" placeholder="Cari catatan…" aria-label="Cari transaksi">
+      </div>
+      <ul class="tx-list" id="tx-list"></ul>
+      <p class="empty" id="tx-empty" hidden>Tidak ada transaksi yang cocok.</p>
+    </article>
+  </section>
+
+  <section id="view-anggaran" class="view" hidden>
+    <article class="panel">
+      <h2>Anggaran Bulanan</h2>
+      <p class="hint">Ubah batas anggaran langsung pada kolomnya — tersimpan otomatis.</p>
+      <div id="budget-list"></div>
+      <div class="budget-total" id="budget-total"></div>
+    </article>
+  </section>
+
+  <section id="view-tujuan" class="view" hidden>
+    <article class="panel">
+      <h2>Tujuan Tabungan</h2>
+      <div class="goals-grid" id="goals-list"></div>
+    </article>
+    <article class="panel">
+      <h2>Tambah Tujuan Baru</h2>
+      <form id="goal-form">
+        <div class="form-grid">
+          <label>Nama tujuan
+            <input type="text" id="goal-name" required placeholder="cth. Dana Pendidikan" maxlength="60">
+          </label>
+          <label>Target (Rp)
+            <input type="number" id="goal-target" min="1" step="1" required placeholder="0">
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" id="goal-submit" class="btn primary">Tambah Tujuan</button>
+        </div>
+      </form>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <p>Dompet Rumah — data tersimpan di peramban Anda (localStorage), tanpa akun dan tanpa server.</p>
+  <button type="button" id="reset-data" class="btn danger">Reset ke Data Contoh</button>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
